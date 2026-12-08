@@ -1,8 +1,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ApiRequestError } from '../../shared/models/api-request-error.model';
+import { ShopTopBarComponent } from '../../shared/components/shop-top-bar.component';
 import { CartService } from '../../cart/services/cart.service';
 import { Product } from '../models/product.entity';
 import { ProductsService } from '../services/products.service';
@@ -18,7 +18,7 @@ const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
 
 @Component({
   selector: 'app-products-catalog-page',
-  imports: [ProductCardComponent, RouterLink],
+  imports: [ProductCardComponent, ShopTopBarComponent],
   templateUrl: './product-catalog-page.component.html',
   host: { '[style.display]': '"block"' },
 })
@@ -35,6 +35,7 @@ export class ProductCatalogPageComponent {
   readonly inStockOnly = signal(false);
   readonly sortOrder = signal<SortOrder>('name');
   readonly addingProductId = signal<string | null>(null);
+  readonly cartItemCount = signal(0);
   readonly feedback = signal<Feedback | null>(null);
   readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
@@ -44,7 +45,15 @@ export class ProductCatalogPageComponent {
     ),
   );
   readonly categoryCounts = computed(
-    () => new Map(this.categories().map((category) => [category, this.products().filter((product) => product.category === category).length])),
+    () =>
+      new Map<string, number>(
+        this.categories().map(
+          (category): [string, number] => [
+            category,
+            this.products().filter((product) => product.category === category).length,
+          ],
+        ),
+      ),
   );
 
   readonly filteredProducts = computed(() => {
@@ -75,6 +84,7 @@ export class ProductCatalogPageComponent {
 
   constructor() {
     this.loadProducts();
+    this.loadCartCount();
   }
 
   loadProducts(): void {
@@ -90,6 +100,16 @@ export class ProductCatalogPageComponent {
       .subscribe({
         next: (products) => this.products.set(products.filter((product) => product.isActive)),
         error: () => this.loadError.set('No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.'),
+      });
+  }
+
+  private loadCartCount(): void {
+    this.cartService
+      .getCart()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (cart) => this.cartItemCount.set(cart.items.reduce((count, item) => count + item.quantity, 0)),
+        error: () => this.cartItemCount.set(0),
       });
   }
 
@@ -136,7 +156,10 @@ export class ProductCatalogPageComponent {
         finalize(() => this.addingProductId.set(null)),
       )
       .subscribe({
-        next: () => this.feedback.set({ kind: 'success', message: `${product.name} se agregó al carrito.` }),
+        next: () => {
+          this.feedback.set({ kind: 'success', message: `${product.name} se agregó al carrito.` });
+          this.loadCartCount();
+        },
         error: (error: unknown) => this.feedback.set({ kind: 'error', message: this.resolveCartError(error) }),
       });
   }
