@@ -1,0 +1,122 @@
+<section class="block" aria-labelledby="login-title">
+  <div>
+    <h1 id="login-title" class="m-0 text-[clamp(29px,3vw,36px)] leading-[1.15] font-bold tracking-[-0.045em] text-[#172033]">
+      Inicia sesión
+    </h1>
+    <p class="mt-2.5 mb-0 text-sm leading-[1.65] text-[#68758a]">
+      Ingresa a tu cuenta para continuar con tus compras.
+    </p>
+  </div>
+
+  @if (errorMessage) {
+    <div class="mt-[22px] flex items-start gap-[9px] rounded-[11px] border border-[#efc9c7] bg-[#fff5f4] px-[13px] py-3 text-xs leading-[1.5] text-[#922f35]" role="alert">
+      <svg class="mt-px size-[17px] shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+        <path d="M10 6.5v4.2M10 13.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  <form class="mt-[30px] grid gap-[21px]" [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+    <div class="grid gap-2">
+      <label class="text-xs font-semibold text-[#273349]" for="email">Correo electrónico</label>
+      <div
+        class="flex min-h-[50px] items-center gap-[11px] rounded-[11px] border bg-white px-[13px] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-[#477dbd] focus-within:shadow-[0_0_0_3px_rgb(71_125_189_/_16%)]"
+        [class.border-slate-300]="!(loginForm.controls.email.touched && loginForm.controls.email.invalid)"
+        [class.border-red-600]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+        [class.bg-red-50]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+      >
+        <svg class="size-[19px] shrink-0 text-[#7d899c]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2.5" y="4" width="15" height="12" rx="2" stroke="currentColor" stroke-width="1.5" />
+          <path d="m3.5 5.5 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <input
+          class="h-12 w-full min-w-0 border-0 bg-transparent p-0 text-[13px] text-[#172033] outline-none placeholder:text-[#8994a6]"
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="nombre@correo.com"
+          autocomplete="email"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+          [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+          [attr.aria-describedby]="loginForm.controls.email.touched && loginForm.controls.email.invalid ? 'email-error' : null"
+        />
+      </div>
+      @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+        <span class="text-[11px] leading-[1.45] text-[#a32f35]" id="email-error">Ingresa tu correo electrónico.</span>
+      } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+        <span class="text-[11px] leading-[1.45] text-[#a32f35]" id="email-error">Ingresa un correo electrónico válido.</span>
+      }
+    </div>
+
+    <div class="grid gap-2">
+      <label class="text-xs font-semibold text-[#273349]" for="password">Contraseña</label>
+      <div
+        class="flex min-h-[50px] items-center gap-[11px] rounded-[11px] border bg-white px-[13px] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-[#477dbd] focus-within:shadow-[0_0_0_3px_rgb(71_125_189_/_16%)]"
+        [class.border-slate-300]="!(loginForm.controls.password.touched && loginForm.controls.password.invalid)"
+        [class.border-red-600]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+        [class.bg-red-50]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+      >
+        <svg class="size-[19px] shrink-0 text-[#7d899c]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="3.5" y="8.5" width="13" height="9" rx="2" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="10" cy="12.8" r="1" fill="currentColor" />
+        </svg>
+        <input
+          class="h-12 w-full min-w-0 border-0 bg-transparent p-0 text-[13px] text-[#172033] outline-none placeholder:text-[#8994a6]"
+          id="password"
+          [type]="showPassword ? 'text' : 'password'"
+          formControlName="password"
+          placeholder="Ingresa tu contraseña"
+          autocomplete="current-password"
+          [attr.aria-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+          [attr.aria-describedby]="loginForm.controls.password.touched && loginForm.controls.password.invalid ? 'password-error' : null"
+        />
+        <button
+          class="grid size-[34px] shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 text-[#68758a] hover:bg-[#eff4fa] hover:text-[#1f4778] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#83aee0]"
+          type="button"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="showPassword"
+          (click)="togglePasswordVisibility()"
+        >
+          @if (showPassword) {
+            <svg class="size-[19px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M2.4 10s2.7-4.5 7.6-4.5 7.6 4.5 7.6 4.5-2.7 4.5-7.6 4.5S2.4 10 2.4 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          } @else {
+            <svg class="size-[19px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 3 17 17M8.2 5.8A8.6 8.6 0 0 1 10 5.5c4.9 0 7.6 4.5 7.6 4.5a12.5 12.5 0 0 1-2.3 2.7M5.6 6.7C3.5 8 2.4 10 2.4 10s2.7 4.5 7.6 4.5c.7 0 1.4-.1 2-.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          }
+        </button>
+      </div>
+      @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+        <span class="text-[11px] leading-[1.45] text-[#a32f35]" id="password-error">Ingresa tu contraseña.</span>
+      }
+    </div>
+
+    <button
+      class="mt-[3px] flex min-h-[50px] items-center justify-center gap-2.5 rounded-[11px] border border-[#1c395f] bg-[#1c395f] px-[18px] text-[13px] font-semibold text-white shadow-[0_5px_12px_rgb(28_57_95_/_14%)] transition-[background-color,border-color,transform,box-shadow] duration-150 hover:-translate-y-px hover:border-[#254d7e] hover:bg-[#254d7e] hover:shadow-[0_8px_17px_rgb(28_57_95_/_18%)] active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#83aee0] disabled:cursor-wait disabled:opacity-80 motion-reduce:transition-none"
+      type="submit"
+      [disabled]="isSubmitting"
+    >
+      @if (isSubmitting) {
+        <span class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true"></span>
+        <span>Validando acceso…</span>
+      } @else {
+        <span>Iniciar sesión</span>
+        <svg class="size-[18px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      }
+    </button>
+  </form>
+
+  <p class="mt-[19px] mb-0 text-center text-[11px] leading-relaxed text-[#748096]">
+    Usa el correo y la contraseña asociados a tu cuenta.
+  </p>
+</section>
