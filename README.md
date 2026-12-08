@@ -2,6 +2,17 @@
 
 Portal de compras en Angular 21. Consume la API REST del proyecto `../backend`, usa JWT para proteger las rutas de tienda y Tailwind CSS 4 para la interfaz.
 
+## Arquitectura y decisiones
+
+- **Estructura por features:** `features/auth`, `features/products`, `features/cart` y `features/orders` separan páginas, componentes, servicios, modelos y mappers. `shared` reúne piezas reutilizadas como la barra de tienda, el resumen de orden y los toasts.
+- **Componentes standalone y rutas lazy:** `app.routes.ts` protege las rutas internas con `authGuard`; cada feature carga sus rutas cuando se visita.
+- **Estado de UI:** los componentes usan signals y `computed` para estado local y valores derivados. El login conserva Reactive Forms para validación y envío.
+- **Consumo del API:** `AuthService`, `ProductsService`, `CartService` y `OrdersService` encapsulan HTTP; los mappers transforman DTOs del backend a modelos del frontend. El interceptor agrega JWT y el interceptor de errores normaliza respuestas.
+- **Fuente de verdad:** el backend confirma stock, totales, descuentos y órdenes. El frontend calcula una estimación para mostrar el resumen, pero presenta los importes devueltos por la API al confirmar.
+- **Pago demostrativo:** el selector de método de pago es visual. No se solicitan ni transmiten datos bancarios; confirmar sí crea una orden real y actualiza stock.
+- **Envío:** no se solicitan direcciones porque el alcance y los endpoints actuales no incluyen su persistencia.
+- **Estilo y feedback:** Tailwind CSS 4 mantiene los estilos en templates; un servicio compartido entrega toasts globales y las transiciones se limitan a navegación/feedback, respetando `prefers-reduced-motion`.
+
 ## Requisitos
 
 | Modo | Requisitos |
