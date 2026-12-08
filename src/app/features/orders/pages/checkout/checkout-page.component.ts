@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
 import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
 import { OrderSummaryComponent } from '../../../../shared/components/order-summary/order-summary.component';
+import { ToastService } from '../../../../shared/services/toast.service';
 import { Cart, CartItem } from '../../../cart/models/cart.entity';
 import { CartService } from '../../../cart/services/cart.service';
 import { CreatedOrder } from '../../models/order.entity';
@@ -27,11 +28,11 @@ export class CheckoutPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cartService = inject(CartService);
   private readonly ordersService = inject(OrdersService);
+  private readonly toastService = inject(ToastService);
 
   readonly cart = signal<Cart | null>(null);
   readonly isLoading = signal(true);
   readonly loadError = signal('');
-  readonly submitError = signal('');
   readonly isSubmitting = signal(false);
   readonly paymentOption = signal<PaymentOption>('card');
   readonly createdOrder = signal<CreatedOrder | null>(null);
@@ -79,7 +80,6 @@ export class CheckoutPageComponent {
     }
 
     this.isSubmitting.set(true);
-    this.submitError.set('');
 
     // El método elegido es solo visual: el API crea la orden, pero no procesa pagos.
     this.ordersService
@@ -89,8 +89,12 @@ export class CheckoutPageComponent {
         finalize(() => this.isSubmitting.set(false)),
       )
       .subscribe({
-        next: (order) => this.createdOrder.set(order),
-        error: (error: unknown) => this.submitError.set(this.resolveSubmitError(error)),
+        next: (order) => {
+          this.createdOrder.set(order);
+          this.toastService.success('Orden creada', `La orden ${order.serialId} quedó registrada. No se realizó ningún cobro.`);
+        },
+        error: (error: unknown) =>
+          this.toastService.error('No se pudo confirmar la compra', this.resolveSubmitError(error)),
       });
   }
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, finalize, map, of, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { LocalStorageService } from '../../../shared/services/storage/local-storage.service';
 import { AuthMapper } from '../mappers/auth.mapper';
@@ -37,6 +37,21 @@ export class AuthService {
   revokeAll(reason?: string | null): Observable<void> {
     const request = AuthMapper.toRevokeAllRequest(reason);
     return this.http.post<void>(`${this.baseUrl}/revoke-all`, request);
+  }
+
+  logout(): Observable<void> {
+    if (!this.getAccessToken()) {
+      this.clearSession();
+      return of(void 0);
+    }
+
+    return this.revokeAll('user-logout').pipe(
+      tap({
+        next: () => this.clearSession(),
+        error: () => this.clearSession(),
+      }),
+      finalize(() => this.clearSession()),
+    );
   }
 
   saveSession(session: AuthSession): void {

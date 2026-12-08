@@ -3,13 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
 import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { ToastService } from '../../../../shared/services/toast.service';
 import { CartService } from '../../../cart/services/cart.service';
 import { Product } from '../../models/product.entity';
 import { ProductsService } from '../../services/products.service';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 
 type SortOrder = 'name' | 'price-asc' | 'price-desc';
-type Feedback = { kind: 'success' | 'error'; message: string };
 
 const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
   style: 'currency',
@@ -26,6 +26,7 @@ export class ProductCatalogPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly productsService = inject(ProductsService);
   private readonly cartService = inject(CartService);
+  private readonly toastService = inject(ToastService);
 
   readonly products = signal<Product[]>([]);
   readonly isLoading = signal(true);
@@ -36,7 +37,6 @@ export class ProductCatalogPageComponent {
   readonly sortOrder = signal<SortOrder>('name');
   readonly addingProductId = signal<string | null>(null);
   readonly cartItemCount = signal(0);
-  readonly feedback = signal<Feedback | null>(null);
   readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
   readonly categories = computed(() =>
@@ -138,7 +138,6 @@ export class ProductCatalogPageComponent {
     this.selectedCategory.set('');
     this.inStockOnly.set(false);
     this.sortOrder.set('name');
-    this.feedback.set(null);
   }
 
   addToCart(product: Product): void {
@@ -147,7 +146,6 @@ export class ProductCatalogPageComponent {
     }
 
     this.addingProductId.set(product.id);
-    this.feedback.set(null);
 
     this.cartService
       .addItem(product.id, 1)
@@ -157,10 +155,11 @@ export class ProductCatalogPageComponent {
       )
       .subscribe({
         next: () => {
-          this.feedback.set({ kind: 'success', message: `${product.name} se agregó al carrito.` });
+          this.toastService.success('Añadido al carrito', `${product.name} se agregó correctamente.`);
           this.loadCartCount();
         },
-        error: (error: unknown) => this.feedback.set({ kind: 'error', message: this.resolveCartError(error) }),
+        error: (error: unknown) =>
+          this.toastService.error('No se pudo agregar el producto', this.resolveCartError(error)),
       });
   }
 
@@ -170,10 +169,6 @@ export class ProductCatalogPageComponent {
 
   formatPrice(price: number): string {
     return PRICE_FORMATTER.format(price);
-  }
-
-  dismissFeedback(): void {
-    this.feedback.set(null);
   }
 
   private resolveCartError(error: unknown): string {

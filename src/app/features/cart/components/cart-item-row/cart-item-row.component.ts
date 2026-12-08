@@ -16,6 +16,7 @@ export class CartItemRowComponent {
   readonly item = input.required<CartItem>();
   readonly product = input<Product | undefined>(undefined);
   readonly isBusy = input(false);
+  readonly isUpdating = input(false);
   readonly canIncrease = input(true);
 
   readonly quantityChange = output<number>();

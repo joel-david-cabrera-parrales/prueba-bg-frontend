@@ -1,0 +1,77 @@
+<div class="pointer-events-none fixed inset-x-0 top-4 z-[100] mx-auto flex w-full max-w-[26rem] flex-col gap-3 px-4 sm:inset-x-auto sm:right-4 sm:mx-0 sm:px-0" aria-label="Notificaciones">
+  @for (toast of messages(); track toast.id) {
+    <section
+      class="pointer-events-auto relative overflow-hidden rounded-xl border bg-white p-3 shadow-[0_12px_32px_rgb(15_35_55_/_14%)]"
+      [class.animate-toast-in]="!toast.exiting"
+      [class.animate-toast-out]="toast.exiting"
+      [class.border-emerald-200]="toast.tone === 'success'"
+      [class.border-rose-200]="toast.tone === 'error'"
+      [class.border-amber-200]="toast.tone === 'warning'"
+      [class.border-sky-200]="toast.tone === 'info'"
+      [attr.role]="toast.tone === 'error' || toast.tone === 'warning' ? 'alert' : 'status'"
+      [attr.aria-live]="toast.tone === 'error' || toast.tone === 'warning' ? 'assertive' : 'polite'"
+      aria-atomic="true"
+    >
+      <div class="flex items-start gap-3 pb-1">
+        <span
+          class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg"
+          [class.bg-emerald-50]="toast.tone === 'success'"
+          [class.text-emerald-700]="toast.tone === 'success'"
+          [class.bg-rose-50]="toast.tone === 'error'"
+          [class.text-rose-700]="toast.tone === 'error'"
+          [class.bg-amber-50]="toast.tone === 'warning'"
+          [class.text-amber-800]="toast.tone === 'warning'"
+          [class.bg-sky-50]="toast.tone === 'info'"
+          [class.text-sky-800]="toast.tone === 'info'"
+          aria-hidden="true"
+        >
+          <svg class="size-[18px]" viewBox="0 0 20 20" fill="none">
+            @switch (toast.tone) {
+              @case ('success') {
+                <path d="m4 10.5 4 4L16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              }
+              @case ('error') {
+                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              }
+              @case ('warning') {
+                <path d="M10 3.5 18 17H2L10 3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M10 8v4m0 2h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              }
+              @default {
+                <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+                <path d="M10 9v4m0-6h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              }
+            }
+          </svg>
+        </span>
+
+        <div class="min-w-0 flex-1">
+          <h2 class="m-0 text-sm font-bold text-slate-900">{{ toast.title }}</h2>
+          <p class="mt-0.5 mb-0 text-xs leading-5 text-slate-600">{{ toast.message }}</p>
+        </div>
+
+        <button
+          class="grid size-7 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+          type="button"
+          aria-label="Cerrar notificación"
+          (click)="dismiss(toast.id)"
+        >
+          <svg class="size-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="absolute inset-x-0 bottom-0 h-0.5 bg-slate-100" aria-hidden="true">
+        <span
+          class="block h-full animate-toast-progress motion-reduce:animate-none"
+          [class.bg-emerald-600]="toast.tone === 'success'"
+          [class.bg-rose-600]="toast.tone === 'error'"
+          [class.bg-amber-600]="toast.tone === 'warning'"
+          [class.bg-sky-600]="toast.tone === 'info'"
+          [style.animation-duration.ms]="toast.duration"
+        ></span>
+      </div>
+    </section>
+  }
+</div>

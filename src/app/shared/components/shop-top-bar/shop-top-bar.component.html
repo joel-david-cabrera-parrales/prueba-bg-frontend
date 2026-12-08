@@ -49,5 +49,75 @@
         </span>
       }
     </a>
+
+    <div class="relative shrink-0">
+      <button
+        class="inline-flex h-10 items-center gap-2 rounded-xl border border-transparent px-1.5 text-slate-700 transition hover:border-slate-200 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-2"
+        type="button"
+        [attr.aria-expanded]="accountMenuOpen()"
+        [attr.aria-label]="accountMenuOpen() ? 'Cerrar menú de cuenta' : 'Abrir menú de cuenta'"
+        (click)="toggleAccountMenu()"
+      >
+        <span class="grid size-8 place-items-center rounded-lg bg-slate-800 text-white" aria-hidden="true">
+          <svg class="size-[18px]" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5" />
+            <path d="M3.5 17a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="hidden text-left leading-tight sm:block">
+          <span class="block text-xs font-semibold text-slate-800">Mi cuenta</span>
+          <span class="block text-[10px] text-slate-500">Sesión activa</span>
+        </span>
+        <svg class="hidden size-4 text-slate-400 transition sm:block" [class.rotate-180]="accountMenuOpen()" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      @if (accountMenuOpen()) {
+        <div class="absolute top-full right-0 z-40 mt-2 w-[min(18rem,calc(100vw-1rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_rgb(15_35_55_/_14%)]" aria-label="Opciones de cuenta">
+          <div class="flex items-center gap-3 rounded-xl px-3 py-3">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-800" aria-hidden="true">
+              <svg class="size-5" viewBox="0 0 20 20" fill="none">
+                <circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5" />
+                <path d="M3.5 17a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold text-slate-900">Cuenta autenticada</span>
+              <span class="mt-0.5 block text-xs text-slate-500">Administra el acceso a tu cuenta</span>
+            </span>
+          </div>
+
+          <div class="border-t border-slate-100 pt-1">
+            <a
+              class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              routerLink="/orders"
+              (click)="closeAccountMenu()"
+            >
+              <svg class="size-[18px] text-slate-500" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 3.5h10v13H5zM8 7h4M8 10h4M8 13h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Mis pedidos
+            </a>
+            <button
+              class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-rose-700 transition hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              [disabled]="isLoggingOut()"
+              (click)="logout()"
+            >
+              @if (isLoggingOut()) {
+                <span class="size-[18px] animate-spin rounded-full border-2 border-rose-200 border-t-rose-700 motion-reduce:animate-none" aria-hidden="true"></span>
+                Cerrando sesión…
+              } @else {
+                <svg class="size-[18px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M8 3.5H4.5v13H8m3-3 3.5-3.5L11 6.5M7 10h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Cerrar sesión en todos los dispositivos
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
   </div>
 </header>

@@ -126,10 +126,6 @@
               <p class="m-0 leading-6"><strong>Pago simulado.</strong> Al confirmar se crea una orden real y se actualiza el stock, pero no se realiza ningún cobro.</p>
             </div>
 
-            @if (submitError()) {
-              <p class="mt-5 mb-0 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm leading-6 text-rose-900" role="alert">{{ submitError() }}</p>
-            }
-
             <div class="mt-7 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <a class="inline-flex h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700" routerLink="/cart">
                 <svg class="size-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">

@@ -24,32 +24,15 @@
           [disabled]="isMutating()"
           (click)="clearCart()"
         >
-          Vaciar carrito
+          @if (isClearing()) {
+            <span class="mr-1.5 inline-block size-3 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700 motion-reduce:animate-none" aria-hidden="true"></span>
+            Vaciando…
+          } @else {
+            Vaciar carrito
+          }
         </button>
       }
     </header>
-
-    @if (feedback(); as message) {
-      <div
-        class="mb-6 flex items-start justify-between gap-4 rounded-xl border px-4 py-3 text-sm"
-        [class.border-emerald-200]="message.kind === 'success'"
-        [class.bg-emerald-50]="message.kind === 'success'"
-        [class.text-emerald-900]="message.kind === 'success'"
-        [class.border-rose-200]="message.kind === 'error'"
-        [class.bg-rose-50]="message.kind === 'error'"
-        [class.text-rose-900]="message.kind === 'error'"
-        [attr.role]="message.kind === 'error' ? 'alert' : 'status'"
-      >
-        <span>{{ message.message }}</span>
-        <button
-          class="shrink-0 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-          type="button"
-          (click)="dismissFeedback()"
-        >
-          Cerrar
-        </button>
-      </div>
-    }
 
     @if (isLoading()) {
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_350px]" aria-label="Cargando carrito" aria-busy="true">
@@ -94,6 +77,7 @@
                   [item]="item"
                   [product]="item.product"
                   [isBusy]="isMutating()"
+                  [isUpdating]="pendingProductId() === item.productId"
                   [canIncrease]="canIncrease(item)"
                   (quantityChange)="updateQuantity(item, $event)"
                   (removeRequested)="removeItem(item)"

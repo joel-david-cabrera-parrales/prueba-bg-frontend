@@ -7,12 +7,12 @@ import { ProductsService } from '../../../products/services/products.service';
 import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
 import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
 import { OrderSummaryComponent } from '../../../../shared/components/order-summary/order-summary.component';
+import { ToastService } from '../../../../shared/services/toast.service';
 import { CartItemRowComponent } from '../../components/cart-item-row/cart-item-row.component';
 import { CartService } from '../../services/cart.service';
 import { Cart, CartItem } from '../../models/cart.entity';
 
 type CartItemView = CartItem & { product: Product | undefined };
-type Feedback = { kind: 'success' | 'error'; message: string };
 
 @Component({
   selector: 'app-cart-page',
@@ -24,13 +24,15 @@ export class CartPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly cartService = inject(CartService);
   private readonly productsService = inject(ProductsService);
+  private readonly toastService = inject(ToastService);
 
   readonly cart = signal<Cart | null>(null);
   readonly products = signal<Product[]>([]);
   readonly isLoading = signal(true);
   readonly loadError = signal('');
   readonly isMutating = signal(false);
-  readonly feedback = signal<Feedback | null>(null);
+  readonly pendingProductId = signal<string | null>(null);
+  readonly isClearing = signal(false);
 
   readonly cartItems = computed<CartItemView[]>(() => {
     const productsById = new Map<string, Product>(
@@ -57,7 +59,7 @@ export class CartPageComponent {
       return;
     }
 
-    this.mutateCart(this.cartService.updateItem(item.productId, quantity), 'La cantidad se actualizó.');
+    this.mutateCart(this.cartService.updateItem(item.productId, quantity), 'Cantidad actualizada', 'La cantidad del producto se actualizó.', item.productId);
   }
 
   removeItem(item: CartItem): void {
@@ -65,7 +67,7 @@ export class CartPageComponent {
       return;
     }
 
-    this.mutateCart(this.cartService.removeItem(item.productId), 'El producto se quitó del carrito.');
+    this.mutateCart(this.cartService.removeItem(item.productId), 'Producto quitado', 'El producto se quitó del carrito.', item.productId);
   }
 
   clearCart(): void {
@@ -73,15 +75,11 @@ export class CartPageComponent {
       return;
     }
 
-    this.mutateCart(this.cartService.clearCart(), 'Se vació el carrito.');
+    this.mutateCart(this.cartService.clearCart(), 'Carrito vacío', 'Se quitaron todos los productos del carrito.', undefined, true);
   }
 
   canIncrease(item: CartItemView): boolean {
     return !this.isMutating() && (!item.product || item.quantity < item.product.stock);
-  }
-
-  dismissFeedback(): void {
-    this.feedback.set(null);
   }
 
   private loadProducts(): void {
@@ -94,21 +92,27 @@ export class CartPageComponent {
       });
   }
 
-  private mutateCart<T>(request: Observable<T>, successMessage: string): void {
+  private mutateCart<T>(request: Observable<T>, successTitle: string, successMessage: string, productId?: string, clearing = false): void {
     this.isMutating.set(true);
-    this.feedback.set(null);
+    this.pendingProductId.set(productId ?? null);
+    this.isClearing.set(clearing);
 
     request
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.isMutating.set(false)),
+        finalize(() => {
+          this.isMutating.set(false);
+          this.pendingProductId.set(null);
+          this.isClearing.set(false);
+        }),
       )
       .subscribe({
         next: () => {
-          this.feedback.set({ kind: 'success', message: successMessage });
+          this.toastService.success(successTitle, successMessage);
           this.loadCart(false);
         },
-        error: (error: unknown) => this.feedback.set({ kind: 'error', message: this.resolveMutationError(error) }),
+        error: (error: unknown) =>
+          this.toastService.error('No se pudo actualizar el carrito', this.resolveMutationError(error)),
       });
   }
 
