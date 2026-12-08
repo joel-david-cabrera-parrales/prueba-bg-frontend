@@ -1,5 +1,22 @@
 import { Routes } from '@angular/router';
+import { OrderDetailPageComponent } from './pages/order-detail-page.component';
+import { OrderHistoryPageComponent } from './pages/order-history-page.component';
+import { CheckoutPageComponent } from './pages/checkout-page.component';
 
-export const ordersRoutes: Routes = [];
+export const ordersRoutes: Routes = [
+  {
+    path: 'checkout',
+    component: CheckoutPageComponent,
+  },
+  {
+    path: ':serialId',
+    component: OrderDetailPageComponent,
+  },
+  {
+    path: '',
+    pathMatch: 'full',
+    component: OrderHistoryPageComponent,
+  },
+];
 
 export default ordersRoutes;

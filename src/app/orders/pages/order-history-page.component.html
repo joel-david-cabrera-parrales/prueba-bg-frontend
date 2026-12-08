@@ -1,0 +1,82 @@
+<div class="min-h-[100dvh] bg-[#f8fafc] text-slate-900">
+  <app-shared-shop-top-bar [cartCount]="cartCount()" />
+
+  <main class="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+    <nav class="mb-5 flex items-center gap-2 text-xs text-slate-500" aria-label="Ruta de navegación">
+      <a class="rounded underline-offset-2 hover:text-sky-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700" routerLink="/products">Catálogo</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-semibold text-slate-800" aria-current="page">Mis pedidos</span>
+    </nav>
+
+    <header class="mb-7 border-b border-slate-200 pb-6">
+      <h1 class="m-0 text-3xl font-bold tracking-[-0.04em] text-slate-950 sm:text-4xl">Mis pedidos</h1>
+      <p class="mt-2 mb-0 text-sm leading-6 text-slate-600">Consulta tus compras y revisa el detalle de cada orden.</p>
+    </header>
+
+    @if (isLoading()) {
+      <div class="grid gap-3" aria-label="Cargando órdenes" aria-busy="true">
+        @for (row of [1, 2, 3]; track row) {
+          <div class="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white motion-reduce:animate-none"></div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <section class="rounded-2xl border border-rose-200 bg-white px-6 py-14 text-center" role="alert">
+        <h2 class="m-0 text-lg font-bold text-slate-900">No se pudo cargar el historial</h2>
+        <p class="mx-auto mt-2 mb-0 max-w-md text-sm leading-6 text-slate-600">{{ errorMessage() }}</p>
+        <button class="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-sky-800 px-4 text-sm font-semibold text-white transition hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800" type="button" (click)="loadOrders()">
+          Reintentar
+        </button>
+      </section>
+    } @else if (sortedOrders().length > 0) {
+      <section class="space-y-3" aria-label="Historial de órdenes" aria-live="polite">
+        @for (order of sortedOrders(); track order.serialId) {
+          <article class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="m-0 text-sm font-bold text-slate-950">Orden {{ order.serialId }}</h2>
+                <span
+                  class="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                  [class.bg-emerald-50]="statusTone(order.status) === 'success'"
+                  [class.text-emerald-800]="statusTone(order.status) === 'success'"
+                  [class.bg-rose-50]="statusTone(order.status) === 'danger'"
+                  [class.text-rose-800]="statusTone(order.status) === 'danger'"
+                  [class.bg-amber-50]="statusTone(order.status) === 'pending'"
+                  [class.text-amber-900]="statusTone(order.status) === 'pending'"
+                >
+                  {{ statusLabel(order.status) }}
+                </span>
+              </div>
+              <p class="mt-1.5 mb-0 text-xs text-slate-600">{{ formatDate(order.orderDate) }}</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-5 sm:justify-end">
+              <div class="text-left sm:text-right">
+                <p class="m-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Total</p>
+                <p class="mt-1 mb-0 text-base font-bold tabular-nums text-slate-950">{{ formatPrice(order.totalAmount) }}</p>
+                @if (order.discountAmount > 0) {
+                  <p class="mt-1 mb-0 text-[11px] font-medium text-emerald-800">Descuento {{ formatPrice(order.discountAmount) }}</p>
+                }
+              </div>
+              <a class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 px-3 text-xs font-semibold text-slate-700 transition hover:border-sky-400 hover:bg-sky-50 hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:px-4 sm:text-sm" [routerLink]="['/orders', order.serialId]">
+                Ver detalle
+              </a>
+            </div>
+          </article>
+        }
+      </section>
+    } @else {
+      <section class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+        <span class="mx-auto grid size-14 place-items-center rounded-full bg-sky-50 text-sky-900" aria-hidden="true">
+          <svg class="size-7" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <h2 class="mt-4 mb-0 text-xl font-bold tracking-[-0.025em] text-slate-950">Aún no tienes pedidos</h2>
+        <p class="mx-auto mt-2 mb-0 max-w-md text-sm leading-6 text-slate-600">Cuando completes una compra, aparecerá aquí con su resumen y detalle.</p>
+        <a class="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-sky-800 px-5 text-sm font-semibold text-white transition hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800" routerLink="/products">
+          Explorar catálogo
+        </a>
+      </section>
+    }
+  </main>
+</div>
