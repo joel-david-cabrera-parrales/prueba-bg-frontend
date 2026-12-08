@@ -1,0 +1,66 @@
+<article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-[0_12px_30px_rgb(15_35_55_/_8%)] motion-reduce:transform-none motion-reduce:transition-none">
+  <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+    @if (product.foto && !imageUnavailable) {
+      <img
+        class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035] motion-reduce:transform-none motion-reduce:transition-none"
+        [src]="product.foto"
+        [alt]="product.name"
+        loading="lazy"
+        (error)="onImageError()"
+      />
+    } @else {
+      <div class="grid h-full w-full place-items-center text-slate-400" role="img" [attr.aria-label]="'Imagen no disponible para ' + product.name">
+        <svg class="size-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="7" y="9" width="34" height="30" rx="4" stroke="currentColor" stroke-width="1.7" />
+          <circle cx="18" cy="20" r="3" stroke="currentColor" stroke-width="1.7" />
+          <path d="m10 34 10-9 6 5 5-4 7 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    }
+    <span class="absolute top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-slate-700 shadow-sm">
+      {{ product.category }}
+    </span>
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col p-4">
+    <p class="m-0 text-[11px] font-medium uppercase tracking-[0.1em] text-slate-500">Código {{ product.code }}</p>
+    <h3 class="mt-1.5 mb-0 line-clamp-2 min-h-[2.75rem] text-[15px] leading-[1.4] font-semibold text-slate-950">
+      {{ product.name }}
+    </h3>
+
+    <div class="mt-4 flex items-end justify-between gap-3">
+      <div class="min-w-0">
+        <p class="m-0 text-lg font-bold tracking-[-0.025em] text-slate-950">{{ formattedPrice }}</p>
+        @if (product.stock > 0) {
+          <p class="mt-1 mb-0 text-xs font-medium text-emerald-800">
+            Disponible · {{ product.stock }} {{ product.stock === 1 ? 'unidad' : 'unidades' }}
+          </p>
+        } @else {
+          <p class="mt-1 mb-0 text-xs font-medium text-rose-700">Agotado</p>
+        }
+      </div>
+    </div>
+
+    <button
+      class="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-3 text-sm font-semibold text-white transition hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 motion-reduce:transition-none"
+      type="button"
+      [disabled]="product.stock < 1 || isBusy"
+      [attr.aria-label]="'Agregar ' + product.name + ' al carrito'"
+      (click)="requestAdd()"
+    >
+      @if (isAdding) {
+        <span class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true"></span>
+        Agregando…
+      } @else if (product.stock < 1) {
+        Agotado
+      } @else {
+        <svg class="size-[17px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M2.5 3.5h2l1.8 9a1.7 1.7 0 0 0 1.7 1.4h7a1.7 1.7 0 0 0 1.7-1.3L18 7H5.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="8.5" cy="17" r="1" fill="currentColor" />
+          <circle cx="15" cy="17" r="1" fill="currentColor" />
+        </svg>
+        Agregar al carrito
+      }
+    </button>
+  </div>
+</article>
