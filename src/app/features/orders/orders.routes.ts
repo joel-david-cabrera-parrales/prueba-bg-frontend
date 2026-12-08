@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { OrderDetailPageComponent } from './pages/order-detail-page.component';
-import { OrderHistoryPageComponent } from './pages/order-history-page.component';
-import { CheckoutPageComponent } from './pages/checkout-page.component';
+import { OrderDetailPageComponent } from './pages/order-detail/order-detail-page.component';
+import { OrderHistoryPageComponent } from './pages/order-history/order-history-page.component';
+import { CheckoutPageComponent } from './pages/checkout/checkout-page.component';
 
 export const ordersRoutes: Routes = [
   {

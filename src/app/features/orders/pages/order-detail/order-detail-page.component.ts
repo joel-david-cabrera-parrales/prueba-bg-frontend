@@ -2,11 +2,12 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiRequestError } from '../../shared/models/api-request-error.model';
-import { ShopTopBarComponent } from '../../shared/components/shop-top-bar.component';
-import { CartService } from '../../cart/services/cart.service';
-import { OrderDetail } from '../models/order.entity';
-import { OrdersService } from '../services/orders.service';
+import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
+import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { OrderStatusBadgeComponent } from '../../components/order-status-badge/order-status-badge.component';
+import { CartService } from '../../../cart/services/cart.service';
+import { OrderDetail } from '../../models/order.entity';
+import { OrdersService } from '../../services/orders.service';
 
 const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
   style: 'currency',
@@ -20,7 +21,7 @@ const DATE_FORMATTER = new Intl.DateTimeFormat('es-MX', {
 
 @Component({
   selector: 'app-orders-order-detail-page',
-  imports: [RouterLink, ShopTopBarComponent],
+  imports: [RouterLink, ShopTopBarComponent, OrderStatusBadgeComponent],
   templateUrl: './order-detail-page.component.html',
   host: { '[style.display]': '"block"' },
 })
@@ -77,19 +78,6 @@ export class OrderDetailPageComponent {
 
   formatDate(date: Date): string {
     return Number.isNaN(date.getTime()) ? 'Fecha no disponible' : DATE_FORMATTER.format(date);
-  }
-
-  statusLabel(status: string): string {
-    switch (status.toLowerCase()) {
-      case 'completed':
-        return 'Completada';
-      case 'cancelled':
-        return 'Cancelada';
-      case 'pending':
-        return 'Pendiente';
-      default:
-        return status;
-    }
   }
 
   private loadCartCount(): void {

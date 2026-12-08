@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { environment } from '../../../../environments/environment';
 import { ProductMapper } from '../mappers/product.mapper';
 import { GetProductByIdResult, GetProductsResult } from '../models/product-api.models';
 import { Product, ProductFilters } from '../models/product.entity';

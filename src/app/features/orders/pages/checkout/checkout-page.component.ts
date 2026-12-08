@@ -2,12 +2,13 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiRequestError } from '../../shared/models/api-request-error.model';
-import { ShopTopBarComponent } from '../../shared/components/shop-top-bar.component';
-import { Cart, CartItem } from '../../cart/models/cart.entity';
-import { CartService } from '../../cart/services/cart.service';
-import { CreatedOrder } from '../models/order.entity';
-import { OrdersService } from '../services/orders.service';
+import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
+import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { OrderSummaryComponent } from '../../../../shared/components/order-summary/order-summary.component';
+import { Cart, CartItem } from '../../../cart/models/cart.entity';
+import { CartService } from '../../../cart/services/cart.service';
+import { CreatedOrder } from '../../models/order.entity';
+import { OrdersService } from '../../services/orders.service';
 
 type PaymentOption = 'card' | 'transfer';
 
@@ -18,7 +19,7 @@ const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
 
 @Component({
   selector: 'app-orders-checkout-page',
-  imports: [RouterLink, ShopTopBarComponent],
+  imports: [RouterLink, ShopTopBarComponent, OrderSummaryComponent],
   templateUrl: './checkout-page.component.html',
   host: { '[style.display]': '"block"' },
 })

@@ -2,24 +2,21 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
-import { Product } from '../../products/models/product.entity';
-import { ProductsService } from '../../products/services/products.service';
-import { ApiRequestError } from '../../shared/models/api-request-error.model';
-import { ShopTopBarComponent } from '../../shared/components/shop-top-bar.component';
-import { CartService } from '../services/cart.service';
-import { Cart, CartItem } from '../models/cart.entity';
+import { Product } from '../../../products/models/product.entity';
+import { ProductsService } from '../../../products/services/products.service';
+import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
+import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { OrderSummaryComponent } from '../../../../shared/components/order-summary/order-summary.component';
+import { CartItemRowComponent } from '../../components/cart-item-row/cart-item-row.component';
+import { CartService } from '../../services/cart.service';
+import { Cart, CartItem } from '../../models/cart.entity';
 
 type CartItemView = CartItem & { product: Product | undefined };
 type Feedback = { kind: 'success' | 'error'; message: string };
 
-const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
-  style: 'currency',
-  currency: 'MXN',
-});
-
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, ShopTopBarComponent],
+  imports: [RouterLink, ShopTopBarComponent, OrderSummaryComponent, CartItemRowComponent],
   templateUrl: './cart-page.component.html',
   host: { '[style.display]': '"block"' },
 })
@@ -34,7 +31,6 @@ export class CartPageComponent {
   readonly loadError = signal('');
   readonly isMutating = signal(false);
   readonly feedback = signal<Feedback | null>(null);
-  readonly unavailableImages = signal<Set<string>>(new Set());
 
   readonly cartItems = computed<CartItemView[]>(() => {
     const productsById = new Map<string, Product>(
@@ -82,18 +78,6 @@ export class CartPageComponent {
 
   canIncrease(item: CartItemView): boolean {
     return !this.isMutating() && (!item.product || item.quantity < item.product.stock);
-  }
-
-  isImageUnavailable(productId: string): boolean {
-    return this.unavailableImages().has(productId);
-  }
-
-  onImageError(productId: string): void {
-    this.unavailableImages.update((current) => new Set(current).add(productId));
-  }
-
-  formatPrice(amount: number): string {
-    return PRICE_FORMATTER.format(amount);
   }
 
   dismissFeedback(): void {

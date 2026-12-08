@@ -1,12 +1,12 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { ApiRequestError } from '../../shared/models/api-request-error.model';
-import { ShopTopBarComponent } from '../../shared/components/shop-top-bar.component';
-import { CartService } from '../../cart/services/cart.service';
-import { Product } from '../models/product.entity';
-import { ProductsService } from '../services/products.service';
-import { ProductCardComponent } from '../components/product-card.component';
+import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
+import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { CartService } from '../../../cart/services/cart.service';
+import { Product } from '../../models/product.entity';
+import { ProductsService } from '../../services/products.service';
+import { ProductCardComponent } from '../../components/product-card/product-card.component';
 
 type SortOrder = 'name' | 'price-asc' | 'price-desc';
 type Feedback = { kind: 'success' | 'error'; message: string };

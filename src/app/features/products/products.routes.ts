@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { ProductCatalogPageComponent } from './pages/product-catalog-page.component';
+import { ProductCatalogPageComponent } from './pages/product-list/product-catalog-page.component';
 
 export const productsRoutes: Routes = [
   {

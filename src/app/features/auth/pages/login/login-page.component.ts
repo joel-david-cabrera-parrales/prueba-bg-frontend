@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { ApiRequestError } from '../../../shared/models/api-request-error.model';
+import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
 
 @Component({
   selector: 'auth-login-page',
@@ -20,35 +20,35 @@ export class LoginPageComponent {
     password: ['', Validators.required],
   });
 
-  isSubmitting = false;
-  showPassword = false;
-  errorMessage = '';
+  readonly isSubmitting = signal(false);
+  readonly showPassword = signal(false);
+  readonly errorMessage = signal('');
 
   submit(): void {
-    this.errorMessage = '';
+    this.errorMessage.set('');
 
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
 
-    this.isSubmitting = true;
+    this.isSubmitting.set(true);
     const { email, password } = this.loginForm.getRawValue();
 
     this.authService.login(email.trim(), password).subscribe({
       next: () => {
-        this.isSubmitting = false;
+        this.isSubmitting.set(false);
         void this.router.navigateByUrl('/products');
       },
       error: (error: unknown) => {
-        this.isSubmitting = false;
-        this.errorMessage = this.resolveErrorMessage(error);
+        this.isSubmitting.set(false);
+        this.errorMessage.set(this.resolveErrorMessage(error));
       },
     });
   }
 
   togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
+    this.showPassword.update((visible) => !visible);
   }
 
   private resolveErrorMessage(error: unknown): string {

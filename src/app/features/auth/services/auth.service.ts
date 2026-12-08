@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { LocalStorageService } from '../../shared/services/storage/local-storage.service';
+import { environment } from '../../../../environments/environment';
+import { LocalStorageService } from '../../../shared/services/storage/local-storage.service';
 import { AuthMapper } from '../mappers/auth.mapper';
 import { AuthResponseDto } from '../models/auth-api.models';
 import { AUTH_SESSION_STORAGE_KEY, AuthSession } from '../models/auth-session.entity';

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AuthLayoutComponent } from './components/auth-layout.component';
+import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
 import { LoginPageComponent } from './pages/login/login-page.component';
 
 export const authRoutes: Routes = [

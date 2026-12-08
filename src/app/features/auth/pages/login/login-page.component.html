@@ -8,13 +8,13 @@
     </p>
   </div>
 
-  @if (errorMessage) {
+  @if (errorMessage()) {
     <div class="mt-[22px] flex items-start gap-[9px] rounded-[11px] border border-[#efc9c7] bg-[#fff5f4] px-[13px] py-3 text-xs leading-[1.5] text-[#922f35]" role="alert">
       <svg class="mt-px size-[17px] shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
         <path d="M10 6.5v4.2M10 13.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
       </svg>
-      <span>{{ errorMessage }}</span>
+      <span>{{ errorMessage() }}</span>
     </div>
   }
 
@@ -68,7 +68,7 @@
         <input
           class="h-12 w-full min-w-0 border-0 bg-transparent p-0 text-[13px] text-[#172033] outline-none placeholder:text-[#8994a6]"
           id="password"
-          [type]="showPassword ? 'text' : 'password'"
+          [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
           placeholder="Ingresa tu contraseña"
           autocomplete="current-password"
@@ -78,11 +78,11 @@
         <button
           class="grid size-[34px] shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 text-[#68758a] hover:bg-[#eff4fa] hover:text-[#1f4778] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#83aee0]"
           type="button"
-          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-          [attr.aria-pressed]="showPassword"
+          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="showPassword()"
           (click)="togglePasswordVisibility()"
         >
-          @if (showPassword) {
+          @if (showPassword()) {
             <svg class="size-[19px]" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M2.4 10s2.7-4.5 7.6-4.5 7.6 4.5 7.6 4.5-2.7 4.5-7.6 4.5S2.4 10 2.4 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
               <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5" />
@@ -102,9 +102,9 @@
     <button
       class="mt-[3px] flex min-h-[50px] items-center justify-center gap-2.5 rounded-[11px] border border-[#1c395f] bg-[#1c395f] px-[18px] text-[13px] font-semibold text-white shadow-[0_5px_12px_rgb(28_57_95_/_14%)] transition-[background-color,border-color,transform,box-shadow] duration-150 hover:-translate-y-px hover:border-[#254d7e] hover:bg-[#254d7e] hover:shadow-[0_8px_17px_rgb(28_57_95_/_18%)] active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#83aee0] disabled:cursor-wait disabled:opacity-80 motion-reduce:transition-none"
       type="submit"
-      [disabled]="isSubmitting"
+      [disabled]="isSubmitting()"
     >
-      @if (isSubmitting) {
+      @if (isSubmitting()) {
         <span class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" aria-hidden="true"></span>
         <span>Validando acceso…</span>
       } @else {

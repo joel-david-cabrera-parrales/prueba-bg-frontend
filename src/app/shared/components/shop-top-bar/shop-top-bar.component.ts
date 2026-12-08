@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -8,5 +8,5 @@ import { RouterLink } from '@angular/router';
   host: { '[style.display]': '"block"' },
 })
 export class ShopTopBarComponent {
-  @Input() cartCount = 0;
+  readonly cartCount = input(0);
 }

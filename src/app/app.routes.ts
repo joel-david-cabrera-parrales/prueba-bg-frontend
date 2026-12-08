@@ -6,7 +6,7 @@ export const routes: Routes = [
   {
     path: 'auth',
     canMatch: [guestGuard],
-    loadChildren: () => import('./auth/auth.routes'),
+    loadChildren: () => import('./features/auth/auth.routes'),
   },
   {
     path: '',
@@ -14,15 +14,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'products',
-        loadChildren: () => import('./products/products.routes'),
+        loadChildren: () => import('./features/products/products.routes'),
       },
       {
         path: 'cart',
-        loadChildren: () => import('./cart/cart.routes'),
+        loadChildren: () => import('./features/cart/cart.routes'),
       },
       {
         path: 'orders',
-        loadChildren: () => import('./orders/orders.routes'),
+        loadChildren: () => import('./features/orders/orders.routes'),
       },
       {
         path: '',
