@@ -3,15 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ProductMapper } from '../mappers/product.mapper';
-import { GetProductByIdResult, GetProductsResult } from '../models/product-api.models';
-import { Product, ProductFilters } from '../models/product.entity';
+import { GetProductByIdResult, PagedProductsResult } from '../models/product-api.models';
+import { PagedProducts, Product, ProductFilters } from '../models/product.entity';
 
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}products`;
 
-  getProducts(filters?: ProductFilters): Observable<Product[]> {
+  getProducts(filters?: ProductFilters): Observable<PagedProducts> {
     const query = ProductMapper.toQueryParams(filters);
     let params = new HttpParams();
 
@@ -27,9 +27,17 @@ export class ProductsService {
       params = params.set('categoria', query.categoria);
     }
 
+    if (query?.page) {
+      params = params.set('page', String(query.page));
+    }
+
+    if (query?.pageSize) {
+      params = params.set('pageSize', String(query.pageSize));
+    }
+
     return this.http
-      .get<GetProductsResult[]>(this.baseUrl, { params })
-      .pipe(map((response) => ProductMapper.toProducts(response)));
+      .get<PagedProductsResult>(this.baseUrl, { params })
+      .pipe(map((response) => ProductMapper.toPagedProducts(response)));
   }
 
   getProductById(productId: string): Observable<Product> {

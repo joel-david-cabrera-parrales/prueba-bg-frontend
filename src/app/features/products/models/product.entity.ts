@@ -15,4 +15,14 @@ export interface ProductFilters {
   nombre?: string;
   codigo?: string;
   categoria?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PagedProducts {
+  items: Product[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }

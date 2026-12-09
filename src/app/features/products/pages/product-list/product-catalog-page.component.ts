@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ApiRequestError } from '../../../../shared/models/api-request-error.model';
 import { ShopTopBarComponent } from '../../../../shared/components/shop-top-bar/shop-top-bar.component';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { CartService } from '../../../cart/services/cart.service';
 import { Product } from '../../models/product.entity';
@@ -16,9 +17,11 @@ const PRICE_FORMATTER = new Intl.NumberFormat('es-MX', {
   currency: 'MXN',
 });
 
+const DEFAULT_PAGE_SIZE = 10;
+
 @Component({
   selector: 'app-products-catalog-page',
-  imports: [ProductCardComponent, ShopTopBarComponent],
+  imports: [ProductCardComponent, ShopTopBarComponent, PaginationComponent],
   templateUrl: './product-catalog-page.component.html',
   host: { '[style.display]': '"block"' },
 })
@@ -39,6 +42,11 @@ export class ProductCatalogPageComponent {
   readonly cartItemCount = signal(0);
   readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
+  readonly currentPage = signal(1);
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
+  readonly totalCount = signal(0);
+  readonly totalPages = signal(1);
+
   readonly categories = computed(() =>
     [...new Set(this.products().map((product) => product.category.trim()).filter(Boolean))].sort((a, b) =>
       a.localeCompare(b, 'es'),
@@ -58,16 +66,14 @@ export class ProductCatalogPageComponent {
 
   readonly filteredProducts = computed(() => {
     const query = normalize(this.searchQuery());
-    const category = this.selectedCategory();
     const inStockOnly = this.inStockOnly();
 
     const matchingProducts = this.products().filter((product) => {
+      // Nombre/categoría se filtran en servidor; esto mantiene búsqueda local adicional (sku/código) y "solo disponibles".
       const matchesQuery =
         !query || normalize(`${product.name} ${product.code} ${product.sku} ${product.category}`).includes(query);
-      const matchesCategory = !category || product.category === category;
       const matchesStock = !inStockOnly || product.stock > 0;
-
-      return matchesQuery && matchesCategory && matchesStock;
+      return matchesQuery && matchesStock;
     });
 
     return [...matchingProducts].sort((a, b) => {
@@ -83,23 +89,41 @@ export class ProductCatalogPageComponent {
   });
 
   constructor() {
-    this.loadProducts();
+    this.loadProducts(1);
     this.loadCartCount();
   }
 
-  loadProducts(): void {
+  loadProducts(page = this.currentPage()): void {
     this.isLoading.set(true);
     this.loadError.set('');
 
+    const nextPage = Math.max(1, page);
+
     this.productsService
-      .getProducts()
+      .getProducts({
+        nombre: this.searchQuery().trim() || undefined,
+        categoria: this.selectedCategory().trim() || undefined,
+        page: nextPage,
+        pageSize: this.pageSize(),
+      })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe({
-        next: (products) => this.products.set(products.filter((product) => product.isActive)),
-        error: () => this.loadError.set('No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.'),
+        next: (response) => {
+          this.products.set(response.items.filter((product) => product.isActive));
+          this.totalCount.set(response.totalCount);
+          this.currentPage.set(response.page);
+          this.pageSize.set(response.pageSize);
+          this.totalPages.set(Math.max(1, response.totalPages));
+        },
+        error: () => {
+          this.products.set([]);
+          this.totalCount.set(0);
+          this.totalPages.set(1);
+          this.loadError.set('No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.');
+        },
       });
   }
 
@@ -117,12 +141,18 @@ export class ProductCatalogPageComponent {
     this.searchQuery.set((event.target as HTMLInputElement).value);
   }
 
+  applySearch(): void {
+    this.loadProducts(1);
+  }
+
   clearSearch(): void {
     this.searchQuery.set('');
+    this.loadProducts(1);
   }
 
   onCategoryChange(category: string): void {
     this.selectedCategory.set(category);
+    this.loadProducts(1);
   }
 
   onStockFilterChange(event: Event): void {
@@ -138,6 +168,14 @@ export class ProductCatalogPageComponent {
     this.selectedCategory.set('');
     this.inStockOnly.set(false);
     this.sortOrder.set('name');
+    this.loadProducts(1);
+  }
+
+  onPageChange(page: number): void {
+    if (page === this.currentPage() || page < 1 || page > this.totalPages() || this.isLoading()) {
+      return;
+    }
+    this.loadProducts(page);
   }
 
   addToCart(product: Product): void {

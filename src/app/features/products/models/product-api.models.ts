@@ -17,4 +17,14 @@ export interface GetProductsQuery {
   nombre?: string;
   codigo?: string;
   categoria?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface PagedProductsResult {
+  items: GetProductsResult[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }

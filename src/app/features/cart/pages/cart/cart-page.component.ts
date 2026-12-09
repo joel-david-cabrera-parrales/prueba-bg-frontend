@@ -84,10 +84,10 @@ export class CartPageComponent {
 
   private loadProducts(): void {
     this.productsService
-      .getProducts()
+      .getProducts({ page: 1, pageSize: 50 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (products) => this.products.set(products),
+        next: (response) => this.products.set(response.items),
         error: () => this.products.set([]),
       });
   }

@@ -1,5 +1,5 @@
-import { GetProductByIdResult, GetProductsQuery, GetProductsResult } from '../models/product-api.models';
-import { Product, ProductFilters } from '../models/product.entity';
+import { GetProductByIdResult, GetProductsQuery, GetProductsResult, PagedProductsResult } from '../models/product-api.models';
+import { PagedProducts, Product, ProductFilters } from '../models/product.entity';
 
 export class ProductMapper {
   static toProduct(dto: GetProductsResult | GetProductByIdResult): Product {
@@ -21,6 +21,16 @@ export class ProductMapper {
     return dtos.map((dto) => ProductMapper.toProduct(dto));
   }
 
+  static toPagedProducts(dto: PagedProductsResult): PagedProducts {
+    return {
+      items: ProductMapper.toProducts(dto.items),
+      totalCount: dto.totalCount,
+      page: dto.page,
+      pageSize: dto.pageSize,
+      totalPages: dto.totalPages,
+    };
+  }
+
   static toQueryParams(filters?: ProductFilters): GetProductsQuery | undefined {
     if (!filters) {
       return undefined;
@@ -38,6 +48,14 @@ export class ProductMapper {
 
     if (filters.categoria?.trim()) {
       query.categoria = filters.categoria.trim();
+    }
+
+    if (filters.page && filters.page > 0) {
+      query.page = filters.page;
+    }
+
+    if (filters.pageSize && filters.pageSize > 0) {
+      query.pageSize = filters.pageSize;
     }
 
     return Object.keys(query).length > 0 ? query : undefined;

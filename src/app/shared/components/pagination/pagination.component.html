@@ -1,0 +1,37 @@
+@if (totalPages() > 0) {
+  <nav class="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Paginación de productos">
+    <p class="m-0 text-sm text-slate-600">
+      Mostrando
+      <span class="font-semibold text-slate-900">{{ rangeStart() }}-{{ rangeEnd() }}</span>
+      de
+      <span class="font-semibold text-slate-900">{{ totalItems() }}</span>
+      productos
+    </p>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="!canGoPrevious()"
+        (click)="previous()"
+        aria-label="Página anterior"
+      >
+        Anterior
+      </button>
+
+      <span class="min-w-[110px] text-center text-sm font-medium text-slate-600 tabular-nums">
+        Página {{ page() }} de {{ totalPages() }}
+      </span>
+
+      <button
+        type="button"
+        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+        [disabled]="!canGoNext()"
+        (click)="next()"
+        aria-label="Página siguiente"
+      >
+        Siguiente
+      </button>
+    </div>
+  </nav>
+}
